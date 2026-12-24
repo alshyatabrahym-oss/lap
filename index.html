@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy New Year 2027</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Dancing+Script:wght@500;700&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body data-name="Ganat">
+    <canvas id="heartCanvas" aria-hidden="true"></canvas>
+
+    <div class="scroll-progress" aria-hidden="true">
+        <div class="scroll-progress__bar" id="scrollBar"></div>
+    </div>
+
+    <button class="audio-toggle" id="audioToggle" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
+        ▶
+    </button>
+    <audio id="bgAudio" preload="metadata"></audio>
+
+    <main class="horizontal-track" id="track">
+        <!-- 1. البداية -->
+        <section class="scene scene--hero" id="hero">
+            <div class="text-container">
+                <h1 class="center-name">...</h1>
+                <p class="new-year-msg">
+                    Happy New Year, my love <span class="mini-heart">♥</span>
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. الذكرى الأولى -->
+        <section class="scene scene--memory" id="first-day">
+            <article class="memory-card">
+                <h2>The Day We First Met</h2>
+                <figure class="memory-media">
+                    <img src="images/first-day.jpg" alt="The day we first met" />
+                </figure>
+                <p class="memory-caption">
+                    The moment everything changed and my favorite story quietly began.
+                </p>
+            </article>
+        </section>
+
+        <!-- 3. الذكرى الثانية -->
+        <section class="scene scene--memory" id="best-days">
+            <article class="memory-card">
+                <h2>Our Best Days</h2>
+                <figure class="memory-media">
+                    <img src="images/best-days.jpg" alt="Our best days together" />
+                </figure>
+                <p class="memory-caption">
+                    Endless laughs, late talks, and memories I still replay in my head.
+                </p>
+            </article>
+        </section>
+
+        <!-- 4. الذكرى الثالثة -->
+        <section class="scene scene--memory" id="latest-days">
+            <article class="memory-card">
+                <h2>Our Latest &amp; Closest Days</h2>
+                <figure class="memory-media">
+                    <img src="images/latest-days.jpg" alt="Our latest photos together" />
+                </figure>
+                <p class="memory-caption">
+                    Still my favorite view—every frame with you feels like home.
+                </p>
+            </article>
+        </section>
+
+        <!-- 5. الختام: 2027 بالنقط فقط -->
+        <section class="scene scene--finale" id="finale-2027">
+            <div class="finale-box">
+                <p class="finale-en">
+                    Happy New Year to you, my love.<br />
+                    Every year with you is my favorite chapter—entering 2027 with you by my side.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

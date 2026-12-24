@@ -1,0 +1,276 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --accent-1: #ff4d6d;
+    --accent-2: #ffb3c6;
+    --glow: rgba(255, 77, 109, 0.55);
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background: #000000;
+    color: #fff5f8;
+    font-family: 'Cairo', sans-serif;
+    overflow: hidden;
+}
+
+#heartCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    z-index: 20;
+}
+
+.scroll-progress__bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    box-shadow: 0 0 12px var(--glow);
+    transition: width 0.06s linear;
+}
+
+.audio-toggle {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 30;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 179, 198, 0.35);
+    background: rgba(20, 6, 12, 0.72);
+    color: #fff0f4;
+    font-size: 1.15rem;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 16px var(--glow);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.audio-toggle.is-ready {
+    display: inline-flex;
+}
+
+/* مسار أفقي متداخل بدون فواصل */
+.horizontal-track {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100vw;
+    height: 100vh;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    gap: 0;
+    padding-inline: 4vw;
+}
+
+.horizontal-track::-webkit-scrollbar {
+    display: none;
+}
+
+.scene {
+    flex: 0 0 96vw;
+    width: 96vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 18px 12px;
+    position: relative;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.scene + .scene {
+    margin-inline-start: -14vw;
+}
+
+/* البداية 3D */
+.scene--hero {
+    perspective: 1100px;
+}
+
+.text-container {
+    text-align: center;
+    pointer-events: none;
+    padding: 0 16px;
+    max-width: 82vw;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.center-name {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(3.4rem, 7.5vw, 6rem);
+    color: #fff0f4;
+    text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.65),
+        0 0 28px var(--glow),
+        0 0 48px rgba(130, 10, 35, 0.9);
+    line-height: 1.08;
+}
+
+.new-year-msg {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+    color: #ffd6e0;
+    margin-top: 8px;
+    text-shadow: 0 0 14px rgba(160, 20, 48, 0.85);
+}
+
+.mini-heart {
+    color: var(--accent-1);
+    text-shadow: 0 0 10px var(--glow);
+}
+
+/* ذكريات مالئة للشاشة مع عرض الصورة كاملة وشفافية على الأطراف */
+.memory-card {
+    width: min(98vw, 1360px);
+    height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 4px;
+    text-align: center;
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.memory-card h2 {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    color: #fff0f4;
+    text-shadow: 0 0 18px var(--glow);
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.memory-media {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 32px;
+    overflow: hidden;
+    border: none;
+    background: transparent;
+    -webkit-mask-image:
+        radial-gradient(ellipse 92% 90% at center, rgba(0, 0, 0, 0.94) 55%, rgba(0, 0, 0, 0.35) 82%, transparent 100%);
+    mask-image:
+        radial-gradient(ellipse 92% 90% at center, rgba(0, 0, 0, 0.94) 55%, rgba(0, 0, 0, 0.35) 82%, transparent 100%);
+    margin-bottom: 10px;
+}
+
+.memory-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    opacity: 0.86;
+    transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+.memory-card:hover .memory-media img {
+    transform: scale(1.02);
+    opacity: 0.95;
+}
+
+.memory-caption {
+    font-family: 'Dancing Script', 'Cairo', cursive;
+    font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+    color: #ffe5ec;
+    line-height: 1.4;
+    text-shadow: 0 0 14px rgba(0, 0, 0, 0.9);
+    flex-shrink: 0;
+}
+
+/* الختام */
+.scene--finale {
+    justify-content: flex-end;
+    padding-bottom: 11vh;
+}
+
+.finale-box {
+    text-align: center;
+    max-width: 740px;
+    padding: 0 20px;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.finale-en {
+    font-family: 'Dancing Script', 'Cairo', cursive;
+    font-size: clamp(1.45rem, 3vw, 2.2rem);
+    color: #fff0f4;
+    line-height: 1.5;
+    text-shadow:
+        0 0 14px var(--glow),
+        0 0 28px rgba(0, 0, 0, 0.9);
+}
+
+/* الموبايل: سكرول عادي طبيعي مع تداخل عمودي خفيف */
+@media (max-width: 768px) {
+    html, body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+    }
+
+    .horizontal-track {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        padding-inline: 0;
+    }
+
+    .scene {
+        width: 100%;
+        min-height: 92vh;
+        height: auto;
+        padding: 36px 10px;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+
+    .scene + .scene {
+        margin-inline-start: 0;
+        margin-top: -10vh;
+    }
+
+    .memory-card {
+        width: 98vw;
+        height: 76vh;
+        padding: 4px;
+    }
+}

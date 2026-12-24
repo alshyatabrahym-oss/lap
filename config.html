@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تخصيص ذكرياتنا - Customizer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Dancing+Script:wght@500;700&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --accent-1: #ff4d6d;
+            --accent-2: #ffb3c6;
+            --glow: rgba(255, 77, 109, 0.45);
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #1b050c 0%, #050204 65%, #000 100%);
+            color: #fff5f8;
+            font-family: 'Cairo', system-ui, sans-serif;
+            padding: 24px 16px 48px;
+        }
+
+        .wrap { max-width: 720px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 28px; }
+
+        .header h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.6rem, 7vw, 4rem);
+            color: #fff0f4;
+            text-shadow: 0 0 22px var(--glow);
+        }
+
+        .header p { color: #ffd6e0; font-size: 0.95rem; opacity: 0.9; margin-top: 4px; }
+
+        .panel {
+            background: rgba(18, 6, 12, 0.72);
+            border: 1px solid rgba(255, 77, 109, 0.22);
+            border-radius: 22px;
+            padding: 20px;
+            margin-bottom: 18px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel h2 { font-size: 1.05rem; color: var(--accent-2); margin-bottom: 14px; font-weight: 600; }
+        .field { margin-bottom: 14px; }
+        .field:last-child { margin-bottom: 0; }
+
+        label { display: block; font-size: 0.88rem; color: #ffe5ec; margin-bottom: 6px; }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 179, 198, 0.22);
+            border-radius: 12px;
+            padding: 11px 13px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            font-family: inherit;
+        }
+
+        textarea { min-height: 70px; resize: vertical; }
+
+        .trim-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .upload-box { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: rgba(255, 77, 109, 0.18);
+            border: 1px dashed var(--accent-2);
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        input[type="file"] { display: none; }
+
+        .preview {
+            width: 96px;
+            height: 72px;
+            border-radius: 12px;
+            object-fit: contain;
+            background: rgba(255, 255, 255, 0.05);
+            display: none;
+        }
+
+        .preview.show { display: block; }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 13px 16px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff4d6d, #c9184a);
+            color: #fff;
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff5f8;
+            border: 1px solid rgba(255, 179, 198, 0.25);
+        }
+
+        .share-box {
+            margin-top: 16px;
+            display: none;
+            gap: 10px;
+            flex-direction: column;
+        }
+
+        .share-box.show { display: flex; }
+        .share-row { display: flex; gap: 8px; }
+
+        .status { margin-top: 12px; font-size: 0.9rem; color: #ffd1dc; min-height: 20px; }
+        audio { width: 100%; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="header">
+            <h1>Memory Studio</h1>
+            <p>خصّص الأسماء والصور والرسائل والأغنية</p>
+        </div>
+
+        <div class="panel">
+            <h2>الاسم الرئيسي والرسالة الافتتاحية</h2>
+            <div class="field">
+                <label for="nameInput">الاسم / Name</label>
+                <input type="text" id="nameInput" placeholder="مثال: Ganat" />
+            </div>
+            <div class="field">
+                <label for="heroMsgInput">الرسالة الفرعية / Subtitle</label>
+                <input type="text" id="heroMsgInput" placeholder="Happy New Year, my love ♥" />
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>الموسيقى وقص المقطع</h2>
+            <div class="upload-box">
+                <label class="upload-btn" for="audioFile">اختيار أغنية (يفضل أقل من 3.5MB)</label>
+                <input type="file" id="audioFile" accept="audio/*" />
+                <span id="audioName">لم يتم اختيار أغنية</span>
+            </div>
+            <div class="trim-row">
+                <div class="field">
+                    <label for="startSec">بداية القص (بالثواني)</label>
+                    <input type="number" id="startSec" min="0" step="0.5" value="0" />
+                </div>
+                <div class="field">
+                    <label for="endSec">نهاية القص (بالثواني - 0 للنهاية)</label>
+                    <input type="number" id="endSec" min="0" step="0.5" value="0" />
+                </div>
+            </div>
+            <audio id="audioPreview" controls></audio>
+            <div class="actions">
+                <button class="btn-secondary" type="button" id="previewTrimBtn">معاينة المقطع المقصوص</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>الذكرى الأولى</h2>
+            <div class="field">
+                <label for="title1">العنوان / Title</label>
+                <input type="text" id="title1" placeholder="The Day We First Met" />
+            </div>
+            <div class="field">
+                <label for="caption1">الرسالة / Caption</label>
+                <textarea id="caption1" placeholder="اكتب رسالتك هنا..."></textarea>
+            </div>
+            <div class="upload-box">
+                <label class="upload-btn" for="photo1">رفع الصورة الأولى</label>
+                <input type="file" id="photo1" accept="image/*" />
+                <img id="prev1" class="preview" alt="Preview 1" />
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>الذكرى الثانية</h2>
+            <div class="field">
+                <label for="title2">العنوان / Title</label>
+                <input type="text" id="title2" placeholder="Our Best Days" />
+            </div>
+            <div class="field">
+                <label for="caption2">الرسالة / Caption</label>
+                <textarea id="caption2" placeholder="اكتب رسالتك هنا..."></textarea>
+            </div>
+            <div class="upload-box">
+                <label class="upload-btn" for="photo2">رفع الصورة الثانية</label>
+                <input type="file" id="photo2" accept="image/*" />
+                <img id="prev2" class="preview" alt="Preview 2" />
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>الذكرى الثالثة</h2>
+            <div class="field">
+                <label for="title3">العنوان / Title</label>
+                <input type="text" id="title3" placeholder="Our Latest &amp; Closest Days" />
+            </div>
+            <div class="field">
+                <label for="caption3">الرسالة / Caption</label>
+                <textarea id="caption3" placeholder="اكتب رسالتك هنا..."></textarea>
+            </div>
+            <div class="upload-box">
+                <label class="upload-btn" for="photo3">رفع الصورة الثالثة</label>
+                <input type="file" id="photo3" accept="image/*" />
+                <img id="prev3" class="preview" alt="Preview 3" />
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>الخاتمة (2027)</h2>
+            <div class="field">
+                <label for="finaleText">نص الختام / Finale Text</label>
+                <textarea id="finaleText" placeholder="اكتب رسالة الختام..."></textarea>
+            </div>
+
+            <div class="actions">
+                <button class="btn-primary" id="saveAndOpen">حفظ وفتح العرض</button>
+                <button class="btn-secondary" id="genLinkBtn">توليد رابط المشاركة</button>
+                <button class="btn-secondary" id="resetBtn">مشروع جديد (مسح القديم)</button>
+            </div>
+
+            <div class="share-box" id="shareBox">
+                <label for="shareUrl">رابط المشاركة (النصوص والأسماء)</label>
+                <div class="share-row">
+                    <input type="text" id="shareUrl" readonly />
+                    <button class="btn-secondary" id="copyBtn">نسخ</button>
+                </div>
+            </div>
+
+            <div class="status" id="statusMsg"></div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'memory_journey_2027_v1';
+
+        const fields = {
+            name: document.getElementById('nameInput'),
+            heroMsg: document.getElementById('heroMsgInput'),
+            title1: document.getElementById('title1'),
+            caption1: document.getElementById('caption1'),
+            title2: document.getElementById('title2'),
+            caption2: document.getElementById('caption2'),
+            title3: document.getElementById('title3'),
+            caption3: document.getElementById('caption3'),
+            finaleText: document.getElementById('finaleText')
+        };
+
+        const photoInputs = [
+            { input: document.getElementById('photo1'), prev: document.getElementById('prev1'), key: 'photo1' },
+            { input: document.getElementById('photo2'), prev: document.getElementById('prev2'), key: 'photo2' },
+            { input: document.getElementById('photo3'), prev: document.getElementById('prev3'), key: 'photo3' }
+        ];
+
+        let photos = { photo1: '', photo2: '', photo3: '' };
+        let audioData = { dataUrl: '', name: '', startSec: 0, endSec: 0 };
+
+        const audioFileInput = document.getElementById('audioFile');
+        const audioPreview = document.getElementById('audioPreview');
+        const audioNameEl = document.getElementById('audioName');
+        const startSecInput = document.getElementById('startSec');
+        const endSecInput = document.getElementById('endSec');
+
+        function setStatus(msg) {
+            document.getElementById('statusMsg').textContent = msg;
+        }
+
+        function compressImage(file, maxWidth = 1920, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = reader.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        photoInputs.forEach(({ input, prev, key }) => {
+            input.addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                try {
+                    const dataUrl = await compressImage(file);
+                    photos[key] = dataUrl;
+                    prev.src = dataUrl;
+                    prev.classList.add('show');
+                } catch {
+                    setStatus('تعذر معالجة الصورة.');
+                }
+            });
+        });
+
+        audioFileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 3.5 * 1024 * 1024) {
+                setStatus('حجم الأغنية كبير شوية؛ يفضل ملف أقل من 3.5MB عشان يتحفظ في المتصفح.');
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                audioData.dataUrl = reader.result;
+                audioData.name = file.name;
+                audioNameEl.textContent = file.name;
+                audioPreview.src = reader.result;
+                setStatus('تم تحميل الأغنية. حدد البداية والنهاية وجرّب المعاينة.');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        let trimHandler = null;
+        document.getElementById('previewTrimBtn').addEventListener('click', () => {
+            if (!audioPreview.src) {
+                setStatus('اختر أغنية أولاً.');
+                return;
+            }
+            const start = Math.max(0, Number(startSecInput.value) || 0);
+            const end = Math.max(0, Number(endSecInput.value) || 0);
+            try { audioPreview.currentTime = start; } catch {}
+            audioPreview.play().catch(() => {});
+
+            if (trimHandler) audioPreview.removeEventListener('timeupdate', trimHandler);
+            trimHandler = () => {
+                if (end > start && audioPreview.currentTime >= end) {
+                    audioPreview.pause();
+                    audioPreview.removeEventListener('timeupdate', trimHandler);
+                    trimHandler = null;
+                }
+            };
+            audioPreview.addEventListener('timeupdate', trimHandler);
+        });
+
+        function collectData(includeAudio = true) {
+            const data = { photos };
+            if (includeAudio) {
+                data.audio = {
+                    dataUrl: audioData.dataUrl,
+                    name: audioData.name,
+                    startSec: Math.max(0, Number(startSecInput.value) || 0),
+                    endSec: Math.max(0, Number(endSecInput.value) || 0)
+                };
+            }
+            Object.entries(fields).forEach(([k, el]) => {
+                data[k] = el.value.trim();
+            });
+            return data;
+        }
+
+        function clearAllInputs() {
+            localStorage.removeItem(STORAGE_KEY);
+            photos = { photo1: '', photo2: '', photo3: '' };
+            audioData = { dataUrl: '', name: '', startSec: 0, endSec: 0 };
+
+            Object.values(fields).forEach((el) => { el.value = ''; });
+            photoInputs.forEach(({ input, prev }) => {
+                input.value = '';
+                prev.src = '';
+                prev.classList.remove('show');
+            });
+            audioFileInput.value = '';
+            audioNameEl.textContent = 'لم يتم اختيار أغنية';
+            audioPreview.removeAttribute('src');
+            audioPreview.load();
+            startSecInput.value = 0;
+            endSecInput.value = 0;
+        }
+
+        document.getElementById('saveAndOpen').addEventListener('click', () => {
+            const payload = collectData(true);
+            localStorage.removeItem(STORAGE_KEY);
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                window.location.href = 'index.html';
+            } catch {
+                const payloadNoAudio = collectData(false);
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(payloadNoAudio));
+                    setStatus('تم مسح القديم وحفظ الصور والنصوص فقط (الأغنية أكبر من مساحة المتصفح).');
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+                } catch {
+                    setStatus('المساحة ممتلئة — قلل حجم الصور وجرب تاني.');
+                }
+            }
+        });
+
+        document.getElementById('genLinkBtn').addEventListener('click', () => {
+            const data = collectData(false);
+            delete data.photos;
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+            const base = window.location.href.replace(/config\.html.*$/i, 'index.html');
+            const url = `${base}?data=${encodeURIComponent(encoded)}`;
+            const box = document.getElementById('shareBox');
+            const input = document.getElementById('shareUrl');
+            input.value = url;
+            box.classList.add('show');
+            setStatus('تم توليد الرابط! (الصور والأغنية تظل محفوظة محلياً في جهازك).');
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            const input = document.getElementById('shareUrl');
+            try {
+                await navigator.clipboard.writeText(input.value);
+                setStatus('تم نسخ الرابط.');
+            } catch {
+                input.select();
+                document.execCommand('copy');
+                setStatus('تم نسخ الرابط.');
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            clearAllInputs();
+            setStatus('تم مسح المشروع القديم بالكامل.');
+        });
+    </script>
+</body>
+</html>
